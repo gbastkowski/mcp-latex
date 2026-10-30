@@ -14,8 +14,8 @@ It bundles:
   highlights and notes a human left on a rendered PDF and revise the source
   from them;
 - an **MCP server** (`mcp/`, TypeScript) exposing the tools
-  `render_markdown_to_pdf` and `read_pdf_annotations`, usable from any MCP
-  client.
+  `render_markdown_to_pdf`, `render_orgmode_to_pdf` and `read_pdf_annotations`,
+  usable from any MCP client.
 
 ## Layout
 
@@ -25,7 +25,8 @@ skills/latex-pdf/SKILL.md      instructions, prerequisites, gotchas
 skills/reference-doc/SKILL.md  author + render a project reference manual
 skills/apply-pdf-comments/     read a reviewer's PDF annotations back in
 mcp/                           TypeScript MCP server
-  src/index.ts                 render_markdown_to_pdf tool
+  src/index.ts                 render_markdown_to_pdf + render_orgmode_to_pdf
+                               tools (shared render pipeline)
   src/annots.ts                read_pdf_annotations tool
   assets/common.tex.tmpl       glyph maps + table-wrap fix (shared)
   assets/layouts/              fonts, colour, page furniture
@@ -55,6 +56,11 @@ mcp/                           TypeScript MCP server
 | `shift_headings` | `auto` | `auto`\|`true`\|`false`; auto promotes when a lone H1 is the title |
 | `engine` | `auto` | `auto` \| `native` \| `docker` |
 | `open_in` | `none` | `Skim` \| `Preview` \| `none` |
+
+`render_orgmode_to_pdf` is the Org-mode entry point to the same pipeline:
+input is always read as Org (`*` headings, `#+title:` metadata, `#+begin_src`
+blocks) and there is no `input_format` or Markdown-only alias. Every other
+argument is identical to `render_markdown_to_pdf`.
 
 ### Presets
 
@@ -149,8 +155,9 @@ It reads the PDF and writes nothing.
 
 ## How it works
 
-The MCP server is a single stdio process exposing one tool,
-`render_markdown_to_pdf`. It has no network access and no state — each call is
+The MCP server is a single stdio process exposing two render tools,
+`render_markdown_to_pdf` and `render_orgmode_to_pdf` — one shared pipeline
+behind both. It has no network access and no state — each call is
 self-contained. It is built on `@modelcontextprotocol/sdk`: an `McpServer`
 wired to a `StdioServerTransport`, with the tool registered under a `zod`
 schema so arguments are validated before the handler runs.

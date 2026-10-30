@@ -28,7 +28,7 @@ server.
 - `commands/apply-pdf-comments.md` — user command
   `/mcp-latex:apply-pdf-comments <annotated.pdf> [source]`.
 - `mcp/` — MCP server (TypeScript). Tools: `render_markdown_to_pdf`,
-  `read_pdf_annotations`.
+  `render_orgmode_to_pdf`, `read_pdf_annotations`.
 - `mcp/src/annots.ts` — the annotation reader. Uses **mupdf** (WASM) rather
   than a pure-JS PDF library, because it needs two things most do not expose:
   an annotation's quadpoints and a box per *character*. Word boxes are
